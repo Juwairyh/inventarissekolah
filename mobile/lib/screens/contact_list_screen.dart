@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+
 import '../models/contact.dart';
 import '../services/api_service.dart';
+import 'contact_form_screen.dart';
 
 class ContactListScreen extends StatefulWidget {
   const ContactListScreen({super.key});
@@ -22,6 +24,12 @@ class _ContactListScreenState extends State<ContactListScreen> {
     _load();
   }
 
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
   Future<void> _load() async {
     setState(() {
       _loading = true;
@@ -37,6 +45,16 @@ class _ContactListScreenState extends State<ContactListScreen> {
     }
   }
 
+  Future<void> _openForm([Contact? contact]) async {
+    final saved = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (_) => ContactFormScreen(contact: contact)),
+    );
+    if (saved == true) {
+      _load();
+    }
+  }
+
   Future<void> _delete(Contact c) async {
     final ok = await showDialog<bool>(
       context: context,
@@ -45,11 +63,13 @@ class _ContactListScreenState extends State<ContactListScreen> {
         content: Text('${c.name} akan dihapus.'),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Batal')),
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Batal'),
+          ),
           TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Hapus')),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Hapus'),
+          ),
         ],
       ),
     );
@@ -86,11 +106,7 @@ class _ContactListScreenState extends State<ContactListScreen> {
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          // Tahap 4: buka form tambah kontak
-          ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Form tambah: Tahap 4')));
-        },
+        onPressed: () => _openForm(),
         child: const Icon(Icons.add),
       ),
     );
@@ -129,12 +145,13 @@ class _ContactListScreenState extends State<ContactListScreen> {
             leading: CircleAvatar(child: Text(c.name[0].toUpperCase())),
             title: Text(c.name),
             subtitle: Text(
-                [c.company, c.phone].where((s) => s.isNotEmpty).join(' • ')),
+              [c.company, c.phone].where((s) => s.isNotEmpty).join(' • '),
+            ),
             trailing: IconButton(
               icon: const Icon(Icons.delete_outline),
               onPressed: () => _delete(c),
             ),
-            // Tahap 4: onTap buka form edit
+            onTap: () => _openForm(c),
           );
         },
       ),
