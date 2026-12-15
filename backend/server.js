@@ -1,13 +1,13 @@
 const express = require('express');
 const cors = require('cors');
-const Database = require('better-sqlite3');
+const { DatabaseSync } = require('node:sqlite');
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
 // ---------- Database ----------
-const db = new Database('contacts.db');
+const db = new DatabaseSync('contacts.db');
 db.exec(`
   CREATE TABLE IF NOT EXISTS contacts (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -80,7 +80,8 @@ app.post('/api/contacts', (req, res) => {
   `).run(b.name.trim(), b.company || '', b.job_title || '', b.phone || '',
          b.email || '', b.address || '', b.website || '', b.raw_text || '');
 
-  const created = db.prepare('SELECT * FROM contacts WHERE id = ?').get(info.lastInsertRowid);
+  const created = db.prepare('SELECT * FROM contacts WHERE id = ?')
+    .get(Number(info.lastInsertRowid));
   res.status(201).json(created);
 });
 
@@ -97,14 +98,14 @@ app.put('/api/contacts/:id', (req, res) => {
   `).run(b.name.trim(), b.company || '', b.job_title || '', b.phone || '',
          b.email || '', b.address || '', b.website || '', req.params.id);
 
-  if (info.changes === 0) return res.status(404).json({ message: 'Kontak tidak ditemukan' });
+  if (Number(info.changes) === 0) return res.status(404).json({ message: 'Kontak tidak ditemukan' });
   res.json(db.prepare('SELECT * FROM contacts WHERE id = ?').get(req.params.id));
 });
 
 // DELETE
 app.delete('/api/contacts/:id', (req, res) => {
   const info = db.prepare('DELETE FROM contacts WHERE id = ?').run(req.params.id);
-  if (info.changes === 0) return res.status(404).json({ message: 'Kontak tidak ditemukan' });
+  if (Number(info.changes) === 0) return res.status(404).json({ message: 'Kontak tidak ditemukan' });
   res.json({ message: 'Kontak dihapus' });
 });
 
