@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+
 import '../main.dart';
 import '../models/contact.dart';
 import '../services/api_service.dart';
+import '../widgets/server_url_dialog.dart';
 import 'contact_detail_screen.dart';
 import 'contact_form_screen.dart';
+import 'scan_card_screen.dart';
 
 class ContactListScreen extends StatefulWidget {
   const ContactListScreen({super.key});
@@ -48,6 +51,17 @@ class _ContactListScreenState extends State<ContactListScreen> {
     }
   }
 
+  Future<void> _openServerSettings() async {
+    final updated = await showServerUrlDialog(context);
+    if (updated && mounted) {
+      await _load();
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Alamat server diperbarui')));
+    }
+  }
+
   Future<void> _openForm([Contact? contact]) async {
     final changed = await Navigator.push<bool>(
       context,
@@ -73,11 +87,13 @@ class _ContactListScreenState extends State<ContactListScreen> {
         content: Text('${c.name} akan dihapus.'),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Batal')),
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Batal'),
+          ),
           TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Hapus')),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Hapus'),
+          ),
         ],
       ),
     );
@@ -92,9 +108,12 @@ class _ContactListScreenState extends State<ContactListScreen> {
     }
   }
 
-  void _scanPlaceholder() {
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Fitur Scan Kartu siap dihubungkan di Tahap 5')));
+  Future<void> _openScan() async {
+    final changed = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (_) => const ScanCardScreen()),
+    );
+    if (changed == true) _load();
   }
 
   @override
@@ -112,8 +131,7 @@ class _ContactListScreenState extends State<ContactListScreen> {
               onSubmitted: (_) => _load(),
               decoration: InputDecoration(
                 hintText: 'Cari nama, perusahaan, atau jabatan...',
-                prefixIcon:
-                    const Icon(Icons.search, color: AppColors.lavender),
+                prefixIcon: const Icon(Icons.search, color: AppColors.lavender),
                 filled: true,
                 fillColor: AppColors.lavenderSoft,
                 border: OutlineInputBorder(
@@ -126,8 +144,10 @@ class _ContactListScreenState extends State<ContactListScreen> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
-                  borderSide:
-                      const BorderSide(color: AppColors.lavender, width: 1.4),
+                  borderSide: const BorderSide(
+                    color: AppColors.lavender,
+                    width: 1.4,
+                  ),
                 ),
               ),
             ),
@@ -142,7 +162,7 @@ class _ContactListScreenState extends State<ContactListScreen> {
             children: [
               Expanded(
                 child: ElevatedButton.icon(
-                  onPressed: _scanPlaceholder,
+                  onPressed: _openScan,
                   icon: const Icon(Icons.photo_camera_outlined, size: 20),
                   label: const Text('Scan Kartu'),
                   style: ElevatedButton.styleFrom(
@@ -151,9 +171,12 @@ class _ContactListScreenState extends State<ContactListScreen> {
                     elevation: 0,
                     minimumSize: const Size.fromHeight(52),
                     textStyle: const TextStyle(
-                        fontWeight: FontWeight.w700, fontSize: 15),
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                    ),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
                 ),
               ),
@@ -176,7 +199,11 @@ class _ContactListScreenState extends State<ContactListScreen> {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(
-          20, MediaQuery.of(context).padding.top + 18, 20, 22),
+        20,
+        MediaQuery.of(context).padding.top + 18,
+        14,
+        22,
+      ),
       decoration: const BoxDecoration(
         color: AppColors.lavender,
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
@@ -208,6 +235,12 @@ class _ContactListScreenState extends State<ContactListScreen> {
               ),
             ),
           ),
+          const SizedBox(width: 4),
+          IconButton(
+            onPressed: _openServerSettings,
+            tooltip: 'Pengaturan Server',
+            icon: const Icon(Icons.settings, color: Colors.white, size: 22),
+          ),
         ],
       ),
     );
@@ -228,14 +261,15 @@ class _ContactListScreenState extends State<ContactListScreen> {
             children: [
               const Icon(Icons.cloud_off, size: 48, color: AppColors.textSub),
               const SizedBox(height: 12),
-              Text(_error!,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.textSub)),
+              Text(
+                _error!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: AppColors.textSub),
+              ),
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: _load,
-                style: FilledButton.styleFrom(
-                    minimumSize: const Size(140, 44)),
+                style: FilledButton.styleFrom(minimumSize: const Size(140, 44)),
                 child: const Text('Coba lagi'),
               ),
             ],
@@ -299,8 +333,10 @@ class _ContactListScreenState extends State<ContactListScreen> {
   }
 
   Widget _buildCard(Contact c) {
-    final badge =
-        [c.company, c.jobTitle].where((s) => s.isNotEmpty).join(' • ');
+    final badge = [
+      c.company,
+      c.jobTitle,
+    ].where((s) => s.isNotEmpty).join(' • ');
     final initial = c.name.isNotEmpty ? c.name[0].toUpperCase() : '?';
 
     return Container(
@@ -355,7 +391,9 @@ class _ContactListScreenState extends State<ContactListScreen> {
                         const SizedBox(height: 6),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 3),
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
                             color: AppColors.yellow,
                             borderRadius: BorderRadius.circular(8),
@@ -376,8 +414,11 @@ class _ContactListScreenState extends State<ContactListScreen> {
                         const SizedBox(height: 6),
                         Row(
                           children: [
-                            const Icon(Icons.phone,
-                                size: 14, color: AppColors.lavender),
+                            const Icon(
+                              Icons.phone,
+                              size: 14,
+                              color: AppColors.lavender,
+                            ),
                             const SizedBox(width: 6),
                             Text(
                               c.phone,
@@ -399,8 +440,11 @@ class _ContactListScreenState extends State<ContactListScreen> {
                     shape: BoxShape.circle,
                   ),
                   child: IconButton(
-                    icon: const Icon(Icons.delete_outline,
-                        size: 20, color: AppColors.textSub),
+                    icon: const Icon(
+                      Icons.delete_outline,
+                      size: 20,
+                      color: AppColors.textSub,
+                    ),
                     onPressed: () => _delete(c),
                   ),
                 ),

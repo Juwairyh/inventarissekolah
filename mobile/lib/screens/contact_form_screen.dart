@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../main.dart';
 import '../models/contact.dart';
 import '../services/api_service.dart';
@@ -27,7 +28,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
 
   bool _saving = false;
 
-  bool get _isEdit => widget.contact != null;
+  bool get _isEdit => widget.contact?.id != null;
 
   @override
   void initState() {
@@ -77,7 +78,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
         await _api.createContact(contact);
       }
       if (!mounted) return;
-      Navigator.pop(context, true); // true = ada perubahan, daftar perlu refresh
+      Navigator.pop(context, true);
     } on ApiException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
@@ -105,44 +106,71 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
           children: [
-            _field(_name, 'Nama Lengkap *', 'Contoh: Budi Santoso',
-                Icons.person_outline,
-                validator: (v) => (v == null || v.trim().isEmpty)
-                    ? 'Nama wajib diisi'
-                    : null),
-            _field(_company, 'Perusahaan / Instansi',
-                'Contoh: PT Pustaka Nusantara', Icons.business_outlined),
-            _field(_jobTitle, 'Jabatan', 'Contoh: Sales Manager',
-                Icons.badge_outlined),
-            _field(_phone, 'Nomor Telepon / WA', '0812-3456-7890',
-                Icons.phone_outlined,
-                keyboard: TextInputType.phone,
-                validator: (v) {
-                  final s = (v ?? '').trim();
-                  if (s.isEmpty) return null;
-                  final digits = s.replaceAll(RegExp(r'[\s\-\(\)\+]'), '');
-                  if (!RegExp(r'^\d{8,15}$').hasMatch(digits)) {
-                    return 'Nomor telepon tidak valid';
-                  }
-                  return null;
-                }),
-            _field(_email, 'Email', 'budi@perusahaan.co.id',
-                Icons.mail_outline,
-                keyboard: TextInputType.emailAddress,
-                validator: (v) {
-                  final s = (v ?? '').trim();
-                  if (s.isEmpty) return null;
-                  if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(s)) {
-                    return 'Format email tidak valid';
-                  }
-                  return null;
-                }),
-            _field(_address, 'Alamat', 'Jl. Merdeka No. 45, Bandung',
-                Icons.location_on_outlined,
-                maxLines: 3),
-            _field(_website, 'Website', 'https://perusahaan.co.id',
-                Icons.language,
-                keyboard: TextInputType.url),
+            _field(
+              _name,
+              'Nama Lengkap *',
+              'Contoh: Budi Santoso',
+              Icons.person_outline,
+              validator: (v) =>
+                  (v == null || v.trim().isEmpty) ? 'Nama wajib diisi' : null,
+            ),
+            _field(
+              _company,
+              'Perusahaan / Instansi',
+              'Contoh: PT Pustaka Nusantara',
+              Icons.business_outlined,
+            ),
+            _field(
+              _jobTitle,
+              'Jabatan',
+              'Contoh: Sales Manager',
+              Icons.badge_outlined,
+            ),
+            _field(
+              _phone,
+              'Nomor Telepon / WA',
+              '0812-3456-7890',
+              Icons.phone_outlined,
+              keyboard: TextInputType.phone,
+              validator: (v) {
+                final s = (v ?? '').trim();
+                if (s.isEmpty) return null;
+                final digits = s.replaceAll(RegExp(r'[\s\-\(\)\+]'), '');
+                if (!RegExp(r'^\d{8,15}$').hasMatch(digits)) {
+                  return 'Nomor telepon tidak valid';
+                }
+                return null;
+              },
+            ),
+            _field(
+              _email,
+              'Email',
+              'budi@perusahaan.co.id',
+              Icons.mail_outline,
+              keyboard: TextInputType.emailAddress,
+              validator: (v) {
+                final s = (v ?? '').trim();
+                if (s.isEmpty) return null;
+                if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(s)) {
+                  return 'Format email tidak valid';
+                }
+                return null;
+              },
+            ),
+            _field(
+              _address,
+              'Alamat',
+              'Jl. Merdeka No. 45, Bandung',
+              Icons.location_on_outlined,
+              maxLines: 3,
+            ),
+            _field(
+              _website,
+              'Website',
+              'https://perusahaan.co.id',
+              Icons.language,
+              keyboard: TextInputType.url,
+            ),
           ],
         ),
       ),
@@ -160,7 +188,9 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                     width: 22,
                     height: 22,
                     child: CircularProgressIndicator(
-                        strokeWidth: 2.4, color: Colors.white),
+                      strokeWidth: 2.4,
+                      color: Colors.white,
+                    ),
                   )
                 : const Text('Simpan Kontak'),
           ),
