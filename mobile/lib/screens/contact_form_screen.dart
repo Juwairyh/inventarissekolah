@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import '../main.dart';
 import '../models/contact.dart';
 import '../services/api_service.dart';
 
 class ContactFormScreen extends StatefulWidget {
+  /// null = mode tambah, ada isi = mode edit
   final Contact? contact;
 
   const ContactFormScreen({super.key, this.contact});
@@ -12,188 +14,197 @@ class ContactFormScreen extends StatefulWidget {
 }
 
 class _ContactFormScreenState extends State<ContactFormScreen> {
-  final _formKey = GlobalKey<FormState>();
   final _api = ApiService();
+  final _formKey = GlobalKey<FormState>();
 
-  late final TextEditingController _nameCtrl;
-  late final TextEditingController _companyCtrl;
-  late final TextEditingController _jobTitleCtrl;
-  late final TextEditingController _phoneCtrl;
-  late final TextEditingController _emailCtrl;
-  late final TextEditingController _addressCtrl;
-  late final TextEditingController _websiteCtrl;
+  late final TextEditingController _name;
+  late final TextEditingController _company;
+  late final TextEditingController _jobTitle;
+  late final TextEditingController _phone;
+  late final TextEditingController _email;
+  late final TextEditingController _address;
+  late final TextEditingController _website;
 
-  bool _isSaving = false;
+  bool _saving = false;
+
   bool get _isEdit => widget.contact != null;
 
   @override
   void initState() {
     super.initState();
     final c = widget.contact;
-    _nameCtrl = TextEditingController(text: c?.name ?? '');
-    _companyCtrl = TextEditingController(text: c?.company ?? '');
-    _jobTitleCtrl = TextEditingController(text: c?.jobTitle ?? '');
-    _phoneCtrl = TextEditingController(text: c?.phone ?? '');
-    _emailCtrl = TextEditingController(text: c?.email ?? '');
-    _addressCtrl = TextEditingController(text: c?.address ?? '');
-    _websiteCtrl = TextEditingController(text: c?.website ?? '');
+    _name = TextEditingController(text: c?.name ?? '');
+    _company = TextEditingController(text: c?.company ?? '');
+    _jobTitle = TextEditingController(text: c?.jobTitle ?? '');
+    _phone = TextEditingController(text: c?.phone ?? '');
+    _email = TextEditingController(text: c?.email ?? '');
+    _address = TextEditingController(text: c?.address ?? '');
+    _website = TextEditingController(text: c?.website ?? '');
   }
 
   @override
   void dispose() {
-    _nameCtrl.dispose();
-    _companyCtrl.dispose();
-    _jobTitleCtrl.dispose();
-    _phoneCtrl.dispose();
-    _emailCtrl.dispose();
-    _addressCtrl.dispose();
-    _websiteCtrl.dispose();
+    _name.dispose();
+    _company.dispose();
+    _jobTitle.dispose();
+    _phone.dispose();
+    _email.dispose();
+    _address.dispose();
+    _website.dispose();
     super.dispose();
   }
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
+    setState(() => _saving = true);
 
-    setState(() => _isSaving = true);
+    final contact = Contact(
+      id: widget.contact?.id,
+      name: _name.text.trim(),
+      company: _company.text.trim(),
+      jobTitle: _jobTitle.text.trim(),
+      phone: _phone.text.trim(),
+      email: _email.text.trim(),
+      address: _address.text.trim(),
+      website: _website.text.trim(),
+      rawText: widget.contact?.rawText ?? '',
+    );
+
     try {
-      final data = Contact(
-        id: widget.contact?.id,
-        name: _nameCtrl.text.trim(),
-        company: _companyCtrl.text.trim(),
-        jobTitle: _jobTitleCtrl.text.trim(),
-        phone: _phoneCtrl.text.trim(),
-        email: _emailCtrl.text.trim(),
-        address: _addressCtrl.text.trim(),
-        website: _websiteCtrl.text.trim(),
-        rawText: widget.contact?.rawText ?? '',
-      );
-
       if (_isEdit) {
-        await _api.updateContact(data);
+        await _api.updateContact(contact);
       } else {
-        await _api.createContact(data);
+        await _api.createContact(contact);
       }
-
       if (!mounted) return;
-      Navigator.pop(context, true);
+      Navigator.pop(context, true); // true = ada perubahan, daftar perlu refresh
     } on ApiException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message), backgroundColor: Colors.red),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.message)));
     } finally {
-      if (mounted) setState(() => _isSaving = false);
+      if (mounted) setState(() => _saving = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.background,
       appBar: AppBar(
+        backgroundColor: AppColors.lavender,
+        foregroundColor: Colors.white,
+        elevation: 0,
         title: Text(
-          _isEdit ? 'Edit Kontak Supplier' : 'Tambah Kontak Supplier',
+          _isEdit ? 'Edit Kontak' : 'Tambah Kontak',
+          style: const TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
           children: [
-            TextFormField(
-              controller: _nameCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Nama Lengkap *',
-                prefixIcon: Icon(Icons.person),
-                border: OutlineInputBorder(),
-              ),
-              textCapitalization: TextCapitalization.words,
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Nama wajib diisi' : null,
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _companyCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Perusahaan / Instansi',
-                prefixIcon: Icon(Icons.business),
-                border: OutlineInputBorder(),
-              ),
-              textCapitalization: TextCapitalization.words,
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _jobTitleCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Jabatan',
-                prefixIcon: Icon(Icons.badge),
-                border: OutlineInputBorder(),
-              ),
-              textCapitalization: TextCapitalization.words,
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _phoneCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Nomor Telepon / WA *',
-                prefixIcon: Icon(Icons.phone),
-                border: OutlineInputBorder(),
-              ),
-              keyboardType: TextInputType.phone,
-              validator: (v) => (v == null || v.trim().isEmpty)
-                  ? 'Nomor telepon wajib diisi'
-                  : null,
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _emailCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Email',
-                prefixIcon: Icon(Icons.email),
-                border: OutlineInputBorder(),
-              ),
-              keyboardType: TextInputType.emailAddress,
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _addressCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Alamat',
-                prefixIcon: Icon(Icons.location_on),
-                border: OutlineInputBorder(),
-              ),
-              maxLines: 2,
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _websiteCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Website',
-                prefixIcon: Icon(Icons.language),
-                border: OutlineInputBorder(),
-              ),
-              keyboardType: TextInputType.url,
-            ),
-            const SizedBox(height: 20),
-            SizedBox(
-              height: 48,
-              child: ElevatedButton.icon(
-                onPressed: _isSaving ? null : _save,
-                icon: _isSaving
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.save),
-                label: Text(
-                  _isSaving
-                      ? 'Menyimpan...'
-                      : (_isEdit ? 'Simpan Perubahan' : 'Simpan Kontak'),
-                ),
-              ),
-            ),
+            _field(_name, 'Nama Lengkap *', 'Contoh: Budi Santoso',
+                Icons.person_outline,
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? 'Nama wajib diisi'
+                    : null),
+            _field(_company, 'Perusahaan / Instansi',
+                'Contoh: PT Pustaka Nusantara', Icons.business_outlined),
+            _field(_jobTitle, 'Jabatan', 'Contoh: Sales Manager',
+                Icons.badge_outlined),
+            _field(_phone, 'Nomor Telepon / WA', '0812-3456-7890',
+                Icons.phone_outlined,
+                keyboard: TextInputType.phone,
+                validator: (v) {
+                  final s = (v ?? '').trim();
+                  if (s.isEmpty) return null;
+                  final digits = s.replaceAll(RegExp(r'[\s\-\(\)\+]'), '');
+                  if (!RegExp(r'^\d{8,15}$').hasMatch(digits)) {
+                    return 'Nomor telepon tidak valid';
+                  }
+                  return null;
+                }),
+            _field(_email, 'Email', 'budi@perusahaan.co.id',
+                Icons.mail_outline,
+                keyboard: TextInputType.emailAddress,
+                validator: (v) {
+                  final s = (v ?? '').trim();
+                  if (s.isEmpty) return null;
+                  if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(s)) {
+                    return 'Format email tidak valid';
+                  }
+                  return null;
+                }),
+            _field(_address, 'Alamat', 'Jl. Merdeka No. 45, Bandung',
+                Icons.location_on_outlined,
+                maxLines: 3),
+            _field(_website, 'Website', 'https://perusahaan.co.id',
+                Icons.language,
+                keyboard: TextInputType.url),
           ],
         ),
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            border: Border(top: BorderSide(color: AppColors.border)),
+          ),
+          child: FilledButton(
+            onPressed: _saving ? null : _save,
+            child: _saving
+                ? const SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                        strokeWidth: 2.4, color: Colors.white),
+                  )
+                : const Text('Simpan Kontak'),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _field(
+    TextEditingController ctrl,
+    String label,
+    String hint,
+    IconData icon, {
+    TextInputType? keyboard,
+    int maxLines = 1,
+    String? Function(String?)? validator,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 2, bottom: 6),
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textTitle,
+              ),
+            ),
+          ),
+          TextFormField(
+            controller: ctrl,
+            keyboardType: keyboard,
+            maxLines: maxLines,
+            validator: validator,
+            decoration: InputDecoration(
+              hintText: hint,
+              prefixIcon: Icon(icon, color: AppColors.lavender),
+            ),
+          ),
+        ],
       ),
     );
   }
