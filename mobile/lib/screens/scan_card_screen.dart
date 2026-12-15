@@ -32,16 +32,25 @@ class _ScanCardScreenState extends State<ScanCardScreen> {
   Future<void> _pickAndScan(ImageSource source) async {
     try {
       final picked = await _picker.pickImage(source: source, imageQuality: 90);
-      if (picked == null) return;
+      if (picked == null || picked.path.isEmpty) return;
 
       final file = File(picked.path);
+      if (!await file.exists()) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('File gambar tidak ditemukan.')),
+        );
+        return;
+      }
+
+      if (!mounted) return;
       setState(() {
         _imageFile = file;
         _scanning = true;
         _rawText = '';
       });
 
-      final inputImage = InputImage.fromFile(file);
+      final inputImage = InputImage.fromFilePath(picked.path);
       final recognized = await _recognizer.processImage(inputImage);
 
       if (!mounted) return;
