@@ -100,7 +100,7 @@ class _ScanCardScreenState extends State<ScanCardScreen> {
       caseSensitive: false,
     );
     final addressKeywords = RegExp(
-      r'\b(Jl\.|Jalan|No\.|RT|RW|Kel\.|Kec\.|Kota|Kab\.|Ruko|Blok|Gedung|Lantai|Lt\.|Kode Pos|St\.|Street|Ave\.|Avenue|Road|Rd\.|Blvd)\b',
+      r'\b(Jl|Jln|Jalan|No|RT|RW|Kel|Kec|Desa|Dusun|Kota|Kab|Kabupaten|Ruko|Komplek|Perum|Blok|Gedung|Lantai|Lt|Kode Pos|St|Street|Ave|Avenue|Road|Rd|Blvd)\b',
       caseSensitive: false,
     );
 
@@ -115,12 +115,12 @@ class _ScanCardScreenState extends State<ScanCardScreen> {
         website = webRegex.firstMatch(line)!.group(0)!;
       } else if (phone.isEmpty && phoneRegex.hasMatch(line)) {
         phone = phoneRegex.firstMatch(line)!.group(0)!.trim();
+      } else if (addressKeywords.hasMatch(line)) {
+        addressParts.add(line);
       } else if (company.isEmpty && companyKeywords.hasMatch(line)) {
         company = line;
       } else if (jobTitle.isEmpty && jobKeywords.hasMatch(line)) {
         jobTitle = line;
-      } else if (addressKeywords.hasMatch(line)) {
-        addressParts.add(line);
       } else {
         unusedLines.add(line);
       }
