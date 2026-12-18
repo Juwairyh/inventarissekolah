@@ -130,7 +130,7 @@ class _ContactListScreenState extends State<ContactListScreen> {
               textInputAction: TextInputAction.search,
               onSubmitted: (_) => _load(),
               decoration: InputDecoration(
-                hintText: 'Cari nama, perusahaan, atau jabatan...',
+                hintText: 'Cari nama, perusahaan, telepon, atau email...',
                 prefixIcon: const Icon(Icons.search, color: AppColors.lavender),
                 filled: true,
                 fillColor: AppColors.lavenderSoft,

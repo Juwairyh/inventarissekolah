@@ -1,30 +1,29 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:scan_kartu_nama/main.dart';
+import 'package:scan_kartu_nama/models/contact.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  group('Contact', () {
+    test('fromJson membaca kolom dari server', () {
+      final c = Contact.fromJson({
+        'id': 5,
+        'name': 'Budi Santoso',
+        'company': 'CV Maju Jaya',
+        'job_title': 'Sales Manager',
+        'phone': '0812-3456-7890',
+        'email': 'budi@maju.id',
+      });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+      expect(c.id, 5);
+      expect(c.name, 'Budi Santoso');
+      expect(c.jobTitle, 'Sales Manager');
+      expect(c.address, ''); // kolom yang tidak ada menjadi teks kosong
+    });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    test('toJson memakai nama kolom server', () {
+      final json = Contact(name: 'Budi', jobTitle: 'Owner').toJson();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+      expect(json['name'], 'Budi');
+      expect(json['job_title'], 'Owner');
+    });
   });
 }
