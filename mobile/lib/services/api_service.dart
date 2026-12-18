@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/contact.dart';
+import '../models/item.dart';
 
 const String defaultBaseUrl = 'http://192.168.1.8:3000';
 const String _serverUrlPrefKey = 'server_base_url';
@@ -137,5 +138,51 @@ class ApiService {
     final res = await _send(() => http.get(uri));
     final body = jsonDecode(res.body);
     return (body['matches'] as List).map((e) => Contact.fromJson(e)).toList();
+  }
+
+  // ---------- Inventaris (barang) ----------
+
+  Future<List<Item>> getItems({
+    String search = '',
+    String? condition,
+    int? supplierId,
+  }) async {
+    final query = <String, String>{'search': search, 'limit': '100'};
+    if (condition != null) query['condition'] = condition;
+    if (supplierId != null) query['supplier_id'] = '$supplierId';
+
+    final uri = await _uri('/api/items', query);
+    final res = await _send(() => http.get(uri));
+    final data = jsonDecode(res.body)['data'] as List;
+    return data.map((e) => Item.fromJson(e)).toList();
+  }
+
+  Future<Item> createItem(Item item) async {
+    final uri = await _uri('/api/items');
+    final res = await _send(
+      () => http.post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(item.toJson()),
+      ),
+    );
+    return Item.fromJson(jsonDecode(res.body));
+  }
+
+  Future<Item> updateItem(Item item) async {
+    final uri = await _uri('/api/items/${item.id}');
+    final res = await _send(
+      () => http.put(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(item.toJson()),
+      ),
+    );
+    return Item.fromJson(jsonDecode(res.body));
+  }
+
+  Future<void> deleteItem(int id) async {
+    final uri = await _uri('/api/items/$id');
+    await _send(() => http.delete(uri));
   }
 }

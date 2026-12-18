@@ -109,6 +109,9 @@ class Contacts extends BaseController
             return $this->notFound();
         }
 
+        // barang dari supplier ini tetap tersimpan, hanya hubungan ke supplier dilepas
+        db_connect()->table('items')->where('supplier_id', (int) $id)->update(['supplier_id' => null]);
+
         $model->delete((int) $id);
 
         return $this->response->setJSON(['message' => 'Kontak dihapus']);

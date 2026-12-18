@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../main.dart';
 import '../models/contact.dart';
 import 'contact_form_screen.dart';
+import 'item_list_screen.dart';
 
 class ContactDetailScreen extends StatelessWidget {
   final Contact contact;
@@ -230,6 +231,22 @@ class ContactDetailScreen extends StatelessWidget {
               ],
             ),
           ),
+          if (c.id != null) ...[
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => ItemListScreen(
+                    supplierId: c.id,
+                    supplierName: c.name,
+                  ),
+                ),
+              ),
+              icon: const Icon(Icons.inventory_2_outlined, size: 20),
+              label: const Text('Lihat Barang dari Supplier Ini'),
+            ),
+          ],
           const SizedBox(height: 20),
           const Padding(
             padding: EdgeInsets.only(left: 4, bottom: 8),

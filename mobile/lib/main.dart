@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'screens/contact_list_screen.dart';
+import 'main_shell.dart';
 
 class AppColors {
   static const background = Color(0xFFF8F9FC);
@@ -33,7 +33,7 @@ class MyApp extends StatelessWidget {
     );
 
     return MaterialApp(
-      title: 'Scan Kartu Nama',
+      title: 'Inventaris Sekolah',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
@@ -80,7 +80,7 @@ class MyApp extends StatelessWidget {
           ),
         ),
       ),
-      home: const ContactListScreen(),
+      home: const MainShell(),
     );
   }
 }

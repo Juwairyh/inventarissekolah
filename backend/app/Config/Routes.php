@@ -14,5 +14,11 @@ $routes->group('api', static function (RouteCollection $routes) {
     $routes->delete('contacts/(:segment)', 'Api\Contacts::delete/$1');
 
     // Preflight CORS
+    $routes->get('items', 'Api\Items::index');
+    $routes->get('items/(:segment)', 'Api\Items::show/$1');
+    $routes->post('items', 'Api\Items::create');
+    $routes->put('items/(:segment)', 'Api\Items::update/$1');
+    $routes->delete('items/(:segment)', 'Api\Items::delete/$1');
+
     $routes->options('(:any)', static fn () => response()->setStatusCode(204));
 });
