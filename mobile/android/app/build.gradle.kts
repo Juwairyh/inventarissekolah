@@ -16,7 +16,7 @@ android {
 
     defaultConfig {
         applicationId = "com.example.scan_kartu_nama"
-        minSdk = flutter.minSdkVersion
+        minSdk = 26
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName

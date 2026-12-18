@@ -12,3 +12,7 @@
 -keep class com.google.android.gms.internal.mlkit_vision_text_latin.** { *; }
 -keep class com.google.android.gms.internal.mlkit_vision_common.** { *; }
 -keep class com.google.android.gms.internal.mlkit_common.** { *; }
+
+# ===== Entity Extraction =====
+-keep class com.google_mlkit_entity_extraction.** { *; }
+-keep class com.google.android.gms.internal.mlkit** { *; }

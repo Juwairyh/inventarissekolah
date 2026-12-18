@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:google_mlkit_entity_extraction/google_mlkit_entity_extraction.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -18,6 +19,8 @@ class ScanCardScreen extends StatefulWidget {
 class _ScanCardScreenState extends State<ScanCardScreen> {
   final _picker = ImagePicker();
   final _recognizer = TextRecognizer(script: TextRecognitionScript.latin);
+  // Bahasa Indonesia belum didukung, jadi memakai model bahasa Inggris.
+  final _extractor = EntityExtractor(language: EntityExtractorLanguage.english);
 
   File? _imageFile;
   String _rawText = '';
@@ -26,6 +29,7 @@ class _ScanCardScreenState extends State<ScanCardScreen> {
   @override
   void dispose() {
     _recognizer.close();
+    _extractor.close();
     super.dispose();
   }
 
@@ -156,8 +160,58 @@ class _ScanCardScreenState extends State<ScanCardScreen> {
     );
   }
 
+  /// Telepon, email, website, dan alamat dikenali ML Kit Entity Extraction.
+  /// Nama, perusahaan, dan jabatan tetap memakai aturan sendiri.
+  Future<Contact> _applyEntities(Contact base) async {
+    var phone = '';
+    var email = '';
+    var website = '';
+    var address = '';
+    try {
+      // Model diunduh otomatis saat pertama dipakai (perlu internet).
+      final annotations = await _extractor
+          .annotateText(_rawText)
+          .timeout(const Duration(seconds: 20));
+      for (final a in annotations) {
+        for (final entity in a.entities) {
+          final value = a.text.trim();
+          if (entity.type == EntityType.phone && phone.isEmpty) {
+            final digits = value.replaceAll(RegExp(r'[^0-9]'), '');
+            if (digits.length >= 8 && digits.length <= 15) phone = value;
+          } else if (entity.type == EntityType.email && email.isEmpty) {
+            email = value;
+          } else if (entity.type == EntityType.url &&
+              website.isEmpty &&
+              !value.contains('@')) {
+            website = value;
+          } else if (entity.type == EntityType.address && address.isEmpty) {
+            address = value;
+          }
+        }
+      }
+    } catch (e) {
+      // Model belum ada atau gagal: pakai hasil regex.
+      debugPrint('Entity extraction gagal: $e');
+    }
+    return Contact(
+      name: base.name,
+      company: base.company,
+      jobTitle: base.jobTitle,
+      phone: phone.isNotEmpty ? phone : base.phone,
+      email: email.isNotEmpty ? email : base.email,
+      // Alamat Indonesia sering terpotong, jadi hasil regex diutamakan.
+      address: base.address.isNotEmpty ? base.address : address,
+      website: website.isNotEmpty ? website : base.website,
+      rawText: base.rawText,
+    );
+  }
+
   Future<void> _useResult() async {
-    final parsed = _parseContactFromText(_rawText);
+    if (_scanning) return;
+    setState(() => _scanning = true);
+    final parsed = await _applyEntities(_parseContactFromText(_rawText));
+    if (!mounted) return;
+    setState(() => _scanning = false);
     final saved = await Navigator.push<bool>(
       context,
       MaterialPageRoute(builder: (_) => ContactFormScreen(contact: parsed)),
